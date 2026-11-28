@@ -235,3 +235,39 @@ def add_activity(conn: sqlite3.Connection, claim_id: str, message: str) -> None:
 def set_status(conn: sqlite3.Connection, claim_id: str, status: str) -> None:
     """Set the status of one claim."""
     conn.execute("UPDATE claims SET status = ? WHERE claim_id = ?", (status, claim_id))
+
+
+def record_decision(
+    conn: sqlite3.Connection, claim_id: str, decision: dict[str, Any]
+) -> None:
+    """Store the decision on a claim."""
+    conn.execute(
+        "INSERT INTO decisions "
+        "(claim_id, outcome, payout, explanation, policy_section, decided_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (
+            claim_id,
+            decision["outcome"],
+            decision["payout"],
+            decision["explanation"],
+            decision["policy_section"],
+            now(),
+        ),
+    )
+
+
+def record_payment(conn: sqlite3.Connection, claim_id: str) -> None:
+    """Record the payment time on a claim."""
+    conn.execute(
+        "UPDATE decisions SET paid_at = ? WHERE claim_id = ?", (now(), claim_id)
+    )
+
+
+def record_sign_off(conn: sqlite3.Connection, claim_id: str, handler_id: str) -> None:
+    """Record a handler's sign-off and the payment behind it."""
+    time = now()
+    conn.execute(
+        "UPDATE decisions SET sign_off_handler_id = ?, signed_off_at = ?, paid_at = ? "
+        "WHERE claim_id = ?",
+        (handler_id, time, time, claim_id),
+    )

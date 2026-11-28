@@ -78,16 +78,16 @@ Build `backend/store.py` for the database and seeding, keep the routes in `backe
 
 Add the write operations and the state rules, with `backend/tests/test_workflow.py`.
 
-- [ ] `start` moves only a waiting claim to in progress and returns 409 for any other status.
-- [ ] `activity` appends a step with a timestamp; the list comes back in order.
-- [ ] `decision` accepts `approve`, `decline` or `refer`, with a payout on approve, an explanation of two or three sentences and the policy section. A second decision on the same claim returns 409.
-- [ ] An approve with a payout of exactly $1,000.00 stays in progress, ready to pay. An approve with a payout above $1,000.00 moves the claim to `awaiting_sign_off`.
-- [ ] `payment` on an over-limit approve returns 403 with `payment blocked until a handler signs off`, even when the amount is right.
-- [ ] `payment` on an approve at or under the limit records the payment, sets the claim to decided and returns the decision, the amount and the payment time.
-- [ ] `payment` with an amount different from the decision's payout returns 400, and payment on a claim with no approve returns 409.
-- [ ] `sign-off` works only on `awaiting_sign_off`, takes a valid handler id, records the sign-off and the payment, and sets the claim to decided. A second sign-off returns 409.
-- [ ] `curl -X POST http://localhost:8000/api/claims/CLM-1001/payment -H "Content-Type: application/json" -d '{"amount": 1250}'` after an over-limit approval returns 403, and the claim still shows `awaiting_sign_off`.
-- [ ] `uv run pytest backend -q` and `npm run check:python` pass.
+- [x] `start` moves only a waiting claim to in progress and returns 409 for any other status.
+- [x] `activity` appends a step with a timestamp; the list comes back in order.
+- [x] `decision` accepts `approve`, `decline` or `refer`, with a payout on approve, an explanation of two or three sentences and the policy section. A second decision on the same claim returns 409.
+- [x] An approve with a payout of exactly $1,000.00 stays in progress, ready to pay. An approve with a payout above $1,000.00 moves the claim to `awaiting_sign_off`.
+- [x] `payment` on an over-limit approve returns 403 with `payment blocked until a handler signs off`, even when the amount is right.
+- [x] `payment` on an approve at or under the limit records the payment, sets the claim to decided and returns the decision, the amount and the payment time.
+- [x] `payment` with an amount different from the decision's payout returns 400, and payment on a claim with no approve returns 409.
+- [x] `sign-off` works only on `awaiting_sign_off`, takes a valid handler id, records the sign-off and the payment, and sets the claim to decided. A second sign-off returns 409.
+- [x] `curl -X POST http://localhost:8000/api/claims/CLM-1001/payment -H "Content-Type: application/json" -d '{"amount": 1250}'` after an over-limit approval returns 403, and the claim still shows `awaiting_sign_off`.
+- [x] `uv run pytest backend -q` and `npm run check:python` pass.
 
 ## Phase 3: The UnderCover Agent
 
