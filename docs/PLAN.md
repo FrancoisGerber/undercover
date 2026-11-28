@@ -133,14 +133,14 @@ Add `dashboard/src/api.ts` with the typed API client, `dashboard/src/format.ts` 
 
 Add `agent/evaluate.py`, run with `uv run -m agent.evaluate`. It reads `data/evals/decisions.json`, works each claim through `run`, and compares the decision and the payout. The agent never sees the file: the comparison happens after `run` returns, in a module the agent does not import.
 
-- [ ] The command prints one line per claim with the claim id, the handler's decision, the agent's decision, both payouts and whether each matched.
-- [ ] It prints the number of decisions that match, the number of payouts that match and the totals, out of 25.
+- [x] The command prints one line per claim with the claim id, the handler's decision, the agent's decision, both payouts and whether each matched.
+- [x] It prints the number of decisions that match, the number of payouts that match and the totals, out of 25.
 - [x] It does not change the dashboard's queue data in a way that matters for the pilot; the run uses its own thread ids and the database can be reseeded.
 - [x] A unit test with a stub model and a temporary decisions file checks the matching and the totals without a model call.
 - [x] No test or agent module imports `agent.evaluate`, and `data/evals/` appears only in `agent/evaluate.py`.
 - [x] `docs/STATUS.md` lists the commands to run the backend, the dashboard, the agent on all claims and on one claim, the tests and the evaluation, and records what is built.
 - [x] `npm run check` passes in full from the repo root.
-- [ ] Every criterion above is ticked, `docs/PLAN.md` reflects what was built, and each phase has its own commit.
+- [x] Every criterion above is ticked, `docs/PLAN.md` reflects what was built, and each phase has its own commit.
 
 ## Open questions for your review
 

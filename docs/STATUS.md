@@ -38,4 +38,10 @@ The backend creates `backend/undercover.db` from the files in `data/` the first 
 - `MODEL_REASONING_EFFORT`: `low` when the provider is OpenRouter.
 - The key is `OPENROUTER_API_KEY`, or `MODEL_API_KEY` for Ollama.
 
-The backend and the dashboard do not use a model. The lab notebooks read `MODEL`, `MODEL_2` and `MODEL_3`, which stay in `.env` for the labs.
+The backend and the dashboard do not use a model. The lab notebooks read `MODEL`, `MODEL_2` and `MODEL_3`, which are all `qwen3.5:2b` in `.env`. Their OpenAI-compatible calls cannot set a context per request, so the Ollama service runs with `OLLAMA_CONTEXT_LENGTH=16384`, set in `/etc/systemd/system/ollama.service.d/context.conf`. The agent does not depend on that service setting: it asks Ollama for `MODEL_NUM_CTX` on every request.
+
+## Evaluation
+
+`uv run -m agent.evaluate` works all 25 queue claims on a temporary database and scores them against `data/evals/decisions.json`. On this machine, with `qwen3.5:2b`, the full run takes about ten minutes. The first full run scored 9/25 decisions and 8/25 payouts.
+
+That is a baseline for the small local model, not the pilot's target: the goal is to decide as accurately as the handlers. Add a number to score only the first claims, such as `uv run -m agent.evaluate 5`.
