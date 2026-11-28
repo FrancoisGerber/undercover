@@ -108,26 +108,26 @@ Add `agent/tools.py` for the backend tools, `agent/main.py` for the model, instr
 
 Add `dashboard/src/api.ts` with the typed API client, `dashboard/src/format.ts` for the money format, components for the queue, the claim page and the activity, a small hash router so `#/claims/CLM-1001` deep-links, and `dashboard/src/styles.css` with the brand tokens. Add vitest tests for each part and `e2e/pilot.spec.ts`.
 
-- [ ] The queue lists every claim in queue order with its id, customer, type, amount claimed, submitted date and status, using the brand colors for the four statuses.
-- [ ] Status filters narrow the queue in the browser without another API call.
-- [ ] The claim page shows the customer's story, the claimed items with amounts, the documents with their text, the plan, the trip, the policy, the customer's earlier claims and the policy wording's relevant section.
-- [ ] The decision panel shows the outcome, the payout and the explanation once a decision exists, and the sign-off record once signed off.
-- [ ] The activity list shows the agent's steps with times, and polls every 2 seconds while the claim is in progress.
-- [ ] Money shows in US dollars with two decimals, such as `$1,250.00`.
-- [ ] `vitest run --root dashboard --coverage` passes with the existing 80% threshold.
-- [ ] `npx playwright test e2e/pilot.spec.ts` passes: the queue shows 25 claims, opening CLM-1001 shows its story and 4 documents, and the filters work.
-- [ ] I check the queue and the claim page in the browser with the Playwright MCP server, in light and dark, with no layout break at a phone width.
+- [x] The queue lists every claim in queue order with its id, customer, type, amount claimed, submitted date and status, using the brand colors for the four statuses.
+- [x] Status filters narrow the queue in the browser without another API call.
+- [x] The claim page shows the customer's story, the claimed items with amounts, the documents with their text, the plan, the trip, the policy, the customer's earlier claims and the policy wording's relevant section.
+- [x] The decision panel shows the outcome, the payout and the explanation once a decision exists, and the sign-off record once signed off.
+- [x] The activity list shows the agent's steps with times, and polls every 2 seconds while the claim is in progress.
+- [x] Money shows in US dollars with two decimals, such as `$1,250.00`.
+- [x] `vitest run --root dashboard --coverage` passes with the existing 80% threshold.
+- [x] `npx playwright test e2e/pilot.spec.ts` passes: the queue shows 25 claims, opening CLM-1001 shows its story and 4 documents, and the filters work.
+- [x] I check the queue and the claim page in the browser with the Playwright MCP server, in light and dark, with no layout break at a phone width.
 
 ## Phase 5: Instructions and sign-off in the dashboard
 
-- [ ] `#/instructions` shows the instructions as read-only text, with no edit control and no save action, and states that it is the agent's current instruction set.
-- [ ] An `awaiting_sign_off` claim shows the handler's sign-off panel with a handler chosen from `GET /api/handlers`, the amount and the explanation.
-- [ ] Signing off asks for confirmation, calls the backend, and shows the claim as decided with the handler and the time.
-- [ ] A decided claim shows no sign-off panel, and a claim under the limit shows none.
-- [ ] The dashboard uses Instrument Sans, Instrument Serif where a quote or tagline appears, and JetBrains Mono for claim ids and amounts, from Google Fonts.
-- [ ] Light mode uses `#F0F4F5` pages with white panels; dark mode follows `prefers-color-scheme` with `#04232E` pages and black panels. All text meets the brand's contrast guidance.
-- [ ] `npx playwright test` passes, including a test that signs off an over-limit claim prepared through the API and sees it become decided.
-- [ ] I check both pages in the browser with the Playwright MCP server.
+- [x] `#/instructions` shows the instructions as read-only text, with no edit control and no save action, and states that it is the agent's current instruction set.
+- [x] An `awaiting_sign_off` claim shows the handler's sign-off panel with a handler chosen from `GET /api/handlers`, the amount and the explanation.
+- [x] Signing off asks for confirmation, calls the backend, and shows the claim as decided with the handler and the time.
+- [x] A decided claim shows no sign-off panel, and a claim under the limit shows none.
+- [x] The dashboard uses Instrument Sans, Instrument Serif where a quote or tagline appears, and JetBrains Mono for claim ids and amounts, from Google Fonts.
+- [x] Light mode uses `#F0F4F5` pages with white panels; dark mode follows `prefers-color-scheme` with `#04232E` pages and black panels. All text meets the brand's contrast guidance.
+- [x] `npx playwright test` passes, including a test that signs off an over-limit claim prepared through the API and sees it become decided.
+- [x] I check both pages in the browser with the Playwright MCP server.
 
 ## Phase 6: Check the agent against the handlers' decisions
 

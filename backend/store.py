@@ -157,6 +157,8 @@ def decision(conn: sqlite3.Connection, claim_id: str) -> dict[str, Any] | None:
     record = dict(row)
     if record["sign_off_handler_id"] is not None:
         record["handler"] = reference(conn, "handler", record["sign_off_handler_id"])
+    else:
+        record["handler"] = None
     return record
 
 

@@ -76,6 +76,7 @@ def test_approve_under_the_limit_then_pay(client):
     assert detail["claim"]["status"] == "in_progress"
     assert detail["decision"]["outcome"] == "approve"
     assert detail["decision"]["payout"] == 420.0
+    assert detail["decision"]["handler"] is None
     assert detail["decision"]["paid_at"] is None
 
     response = pay(client, 420.0)
