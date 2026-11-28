@@ -2,6 +2,9 @@ import sys
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
+from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 from agent import __main__ as cli
 from agent import main, tools
@@ -84,20 +87,54 @@ def test_run_uses_the_served_instructions(client, monkeypatch):
     assert seen["system_prompt"] == instructions
 
 
-def test_model_name(monkeypatch):
+def test_openrouter_model(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "openrouter")
+    monkeypatch.setenv("MODEL_NAME", "openai/gpt-6-luna")
+    monkeypatch.setenv("MODEL_BASE_URL", "https://openrouter.ai/api/v1")
+    monkeypatch.setenv("MODEL_TEMPERATURE", "0.2")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
-    monkeypatch.delenv("MODEL_NAME", raising=False)
-    assert main.model().model_name == "openai/gpt-6-luna"
-    monkeypatch.setenv("MODEL_NAME", "openrouter/free")
-    assert main.model().model_name == "openrouter/free"
+    monkeypatch.delenv("MODEL_REASONING_EFFORT", raising=False)
+    configured = main.model()
+    assert isinstance(configured, ChatOpenAI)
+    assert configured.model_name == "openai/gpt-6-luna"
+    assert configured.reasoning_effort == "low"
+    assert configured.temperature == 0.2
 
 
-def test_model_key_and_base_url(monkeypatch):
+def test_openrouter_key_falls_back_to_model_api_key(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "openrouter")
+    monkeypatch.setenv("MODEL_NAME", "openai/gpt-6-luna")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.setenv("MODEL_API_KEY", "local-key")
-    monkeypatch.setenv("OPENROUTER_BASE_URL", "http://localhost:11434/v1")
-    assert main.model().model_name == "openai/gpt-6-luna"
-    assert str(main.model().openai_api_base).startswith("http://localhost:11434")
+    configured = main.model()
+    assert isinstance(configured, ChatOpenAI)
+    key = configured.openai_api_key
+    assert isinstance(key, SecretStr)
+    assert key.get_secret_value() == "local-key"
+
+
+def test_ollama_model_reads_the_environment(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "ollama")
+    monkeypatch.setenv("MODEL_NAME", "qwen3.5:4b")
+    monkeypatch.setenv("MODEL_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("MODEL_NUM_CTX", "16384")
+    monkeypatch.setenv("MODEL_REASONING", "false")
+    monkeypatch.setenv("MODEL_TEMPERATURE", "0.2")
+    configured = main.model()
+    assert isinstance(configured, ChatOllama)
+    assert configured.model == "qwen3.5:4b"
+    assert configured.num_ctx == 16384
+    assert configured.reasoning is False
+    assert str(configured.base_url).startswith("http://127.0.0.1:11434")
+
+
+def test_model_falls_back_to_the_lab_model(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "ollama")
+    monkeypatch.delenv("MODEL_NAME", raising=False)
+    monkeypatch.setenv("MODEL", "bonsai-2:9b")
+    configured = main.model()
+    assert isinstance(configured, ChatOllama)
+    assert configured.model == "bonsai-2:9b"
 
 
 def test_command_line_runs_waiting_claims_in_order(client, monkeypatch, capsys):

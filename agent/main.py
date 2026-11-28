@@ -6,6 +6,7 @@ from typing import Any
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
+from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
@@ -13,19 +14,34 @@ from agent import tools
 
 load_dotenv(override=True)
 
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
+DEFAULT_OPENROUTER_URL = "https://openrouter.ai/api/v1"
+DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 
 
-def model() -> ChatOpenAI:
-    """Return the model named in MODEL_NAME, or GPT-6 Luna by default."""
-    name = os.getenv("MODEL_NAME")
+def model() -> BaseChatModel:
+    """Return the model configured in .env."""
+    name = os.getenv("MODEL_NAME") or os.getenv("MODEL") or DEFAULT_MODEL
+    base_url = os.getenv("MODEL_BASE_URL") or os.getenv("OPENROUTER_BASE_URL")
+    temperature = float(os.getenv("MODEL_TEMPERATURE", "0.2"))
+
+    if os.getenv("MODEL_PROVIDER", "openrouter").lower() == "ollama":
+        url = (base_url or DEFAULT_OLLAMA_URL).removesuffix("/v1").rstrip("/")
+        return ChatOllama(
+            model=name,
+            base_url=url,
+            num_ctx=int(os.getenv("MODEL_NUM_CTX", "16384")),
+            reasoning=os.getenv("MODEL_REASONING", "false").lower() == "true",
+            temperature=temperature,
+        )
+
     key = os.getenv("OPENROUTER_API_KEY") or os.getenv("MODEL_API_KEY") or ""
     return ChatOpenAI(
-        model=name or DEFAULT_MODEL,
-        base_url=os.getenv("OPENROUTER_BASE_URL", OPENROUTER_BASE_URL),
+        model=name,
+        base_url=base_url or DEFAULT_OPENROUTER_URL,
         api_key=SecretStr(key),
-        reasoning_effort=None if name else "low",
+        reasoning_effort=os.getenv("MODEL_REASONING_EFFORT", "low"),
+        temperature=temperature,
     )
 
 

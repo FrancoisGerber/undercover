@@ -7,7 +7,7 @@ The pilot is built: the backend, the UnderCover Agent and the dashboard for the 
 - `uv sync` and `npm install` at the repo root install everything.
 - `npm run dev` starts the backend on port 8000 and the dashboard on port 5173.
 - `uv run -m uvicorn backend.main:app --reload --reload-dir backend` starts the backend alone.
-- `uv run -m agent` works every waiting claim in queue order. The backend must be running.
+- `uv run -m agent` works every waiting claim in queue order. The backend must be running. It reads the model from `.env`.
 - `uv run -m agent CLM-1001` works one claim.
 - `uv run -m agent.evaluate` scores the agent against the handlers' decisions in `data/evals/decisions.json`. Add a number to score only the first claims, such as `uv run -m agent.evaluate 3`. It runs its own backend on a temporary database, so it leaves `backend/undercover.db` alone.
 - `npm run check` runs every check.
@@ -24,4 +24,18 @@ The backend creates `backend/undercover.db` from the files in `data/` the first 
 ## Notes
 
 - The handlers' decisions are read only by `agent/evaluate.py`, after the agent has recorded its own decision. The agent cannot reach `data/evals/`.
-- The local 9B model in `.env` works a claim end to end, but it takes several minutes per claim. `MODEL_NAME` selects another model.
+
+## The model
+
+`agent/main.py` reads every model setting from `.env`:
+
+- `MODEL_PROVIDER`: `ollama` on this machine, or `openrouter`.
+- `MODEL_NAME`: the agent's model. Here it is `qwen3.5:2b`; `bonsai-2:9b` works too.
+- `MODEL_BASE_URL`: `http://127.0.0.1:11434` for Ollama, or the OpenRouter URL.
+- `MODEL_NUM_CTX`: `16384`. Ollama's default context of 4096 is too small: the agent loses the claim id once the policy wording is in the conversation.
+- `MODEL_REASONING`: `false` turns off the Qwen thinking mode for Ollama.
+- `MODEL_TEMPERATURE`: `0.2`.
+- `MODEL_REASONING_EFFORT`: `low` when the provider is OpenRouter.
+- The key is `OPENROUTER_API_KEY`, or `MODEL_API_KEY` for Ollama.
+
+The backend and the dashboard do not use a model. The lab notebooks read `MODEL`, `MODEL_2` and `MODEL_3`, which stay in `.env` for the labs.

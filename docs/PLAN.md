@@ -93,16 +93,16 @@ Add the write operations and the state rules, with `backend/tests/test_workflow.
 
 Add `agent/tools.py` for the backend tools, `agent/main.py` for the model, instructions and `run(claim_id, thread_id)`, and `agent/__main__.py` for the command line. Add `agent/tests/test_tools.py` and extend `test_agent.py`.
 
-- [ ] `backend/instructions.md` sets out the agent's job, the decision rules from the wording, the payout order, the $1,000 sign-off rule, the policy section to cite, and the instruction to refer when a required document is missing. It names no claim and no handler's decision.
+- [x] `backend/instructions.md` sets out the agent's job, the decision rules from the wording, the payout order, the $1,000 sign-off rule, the policy section to cite, and the instruction to refer when a required document is missing. It names no claim and no handler's decision.
 - [x] The agent fetches its instructions from `GET /api/agent/instructions`; a test changes the served text and checks it reaches the system prompt.
 - [x] Tools cover the claim, its policy, its customer and history, the plan, the company settings, the policy wording, `start`, `activity`, `decision` and `payment`. Each reads or writes only through the backend.
-- [ ] `run(claim_id, thread_id)` starts the claim, works the claim through the tools, records a decision, attempts the payment, and returns the decision's explanation. It never reads `data/`.
+- [x] `run(claim_id, thread_id)` starts the claim, works the claim through the tools, records a decision, attempts the payment, and returns the decision's explanation. It never reads `data/`.
 - [x] Every tool writes one short activity step before returning.
 - [x] A stub model test drives a full claim to `decided` through the real backend, including the blocked payment on an over-limit approval.
-- [ ] `uv run -m agent CLM-1001` works one claim; `uv run -m agent` takes every `waiting` claim in queue order, printing the claim id, the decision, the payout and the reason for each.
-- [ ] Running the no-argument command twice works nothing the second time, because no claims are waiting, and says so.
+- [x] `uv run -m agent CLM-1001` works one claim; `uv run -m agent` takes every `waiting` claim in queue order, printing the claim id, the decision, the payout and the reason for each.
+- [x] Running the no-argument command twice works nothing the second time, because no claims are waiting, and says so.
 - [x] `uv run pytest -q` and `npm run check:python` pass; no test calls a model.
-- [ ] With an OpenRouter key or the local model in `.env`, `uv run -m agent CLM-1001` records a decision that the dashboard will show. If neither is available, this one is checked with the stub instead.
+- [x] With an OpenRouter key or the local model in `.env`, `uv run -m agent CLM-1001` records a decision that the dashboard will show. If neither is available, this one is checked with the stub instead.
 
 ## Phase 4: The queue and the claim page
 
@@ -135,11 +135,11 @@ Add `agent/evaluate.py`, run with `uv run -m agent.evaluate`. It reads `data/eva
 
 - [ ] The command prints one line per claim with the claim id, the handler's decision, the agent's decision, both payouts and whether each matched.
 - [ ] It prints the number of decisions that match, the number of payouts that match and the totals, out of 25.
-- [ ] It does not change the dashboard's queue data in a way that matters for the pilot; the run uses its own thread ids and the database can be reseeded.
-- [ ] A unit test with a stub model and a temporary decisions file checks the matching and the totals without a model call.
-- [ ] No test or agent module imports `agent.evaluate`, and `data/evals/` appears only in `agent/evaluate.py`.
-- [ ] `docs/STATUS.md` lists the commands to run the backend, the dashboard, the agent on all claims and on one claim, the tests and the evaluation, and records what is built.
-- [ ] `npm run check` passes in full from the repo root.
+- [x] It does not change the dashboard's queue data in a way that matters for the pilot; the run uses its own thread ids and the database can be reseeded.
+- [x] A unit test with a stub model and a temporary decisions file checks the matching and the totals without a model call.
+- [x] No test or agent module imports `agent.evaluate`, and `data/evals/` appears only in `agent/evaluate.py`.
+- [x] `docs/STATUS.md` lists the commands to run the backend, the dashboard, the agent on all claims and on one claim, the tests and the evaluation, and records what is built.
+- [x] `npm run check` passes in full from the repo root.
 - [ ] Every criterion above is ticked, `docs/PLAN.md` reflects what was built, and each phase has its own commit.
 
 ## Open questions for your review
