@@ -57,11 +57,13 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
   useEffect(() => {
     if (status !== "in_progress") return;
     const timer = setInterval(() => {
-      void api
-        .activity(claimId)
-        .then(setSteps)
+      void Promise.all([api.claim(claimId), api.activity(claimId)])
+        .then(([claim, activity]) => {
+          setDetail(claim);
+          setSteps(activity);
+        })
         .catch(() => {
-          // Keep the steps already shown.
+          // Keep the claim and the steps already shown.
         });
     }, 2000);
     return () => {
